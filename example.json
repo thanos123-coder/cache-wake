@@ -1,0 +1,30 @@
+{
+  "nodes": [
+    {
+      "id": "feed",
+      "parents": "",
+      "period": 1,
+      "phase": 0,
+      "delay": 0
+    },
+    {
+      "id": "store",
+      "parents": "feed",
+      "period": 5,
+      "phase": 0,
+      "delay": 0
+    },
+    {
+      "id": "site",
+      "parents": "store",
+      "period": 7,
+      "phase": 0,
+      "delay": 0
+    }
+  ],
+  "fix": [
+    {
+      "at": 6
+    }
+  ]
+}

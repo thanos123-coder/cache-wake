@@ -1,0 +1,67 @@
+{
+  "title": "Align the site refresh",
+  "note": "Set the site’s first scheduled tick to 3. Its next refresh at tick 10 now coincides with the store update, reducing the lag from 8 to 4 ticks.",
+  "input": {
+    "nodes": [
+      {
+        "id": "feed",
+        "parents": "",
+        "period": 1,
+        "phase": 0,
+        "delay": 0
+      },
+      {
+        "id": "store",
+        "parents": "feed",
+        "period": 5,
+        "phase": 0,
+        "delay": 0
+      },
+      {
+        "id": "site",
+        "parents": "store",
+        "period": 7,
+        "phase": 3,
+        "delay": 0
+      }
+    ],
+    "fix": [
+      {
+        "at": 6
+      }
+    ]
+  },
+  "table": "timeline",
+  "expected": [
+    {
+      "id": "feed",
+      "source": true,
+      "ignoredFields": "period, phase, delay",
+      "ready": 6,
+      "refresh": 6,
+      "clean": 6,
+      "lag": 0,
+      "path": "feed"
+    },
+    {
+      "id": "store",
+      "source": false,
+      "ignoredFields": "",
+      "ready": 6,
+      "refresh": 10,
+      "clean": 10,
+      "lag": 4,
+      "path": "feed → store"
+    },
+    {
+      "id": "site",
+      "source": false,
+      "ignoredFields": "",
+      "ready": 10,
+      "refresh": 10,
+      "clean": 10,
+      "lag": 4,
+      "path": "feed → store → site"
+    }
+  ]
+}

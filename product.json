@@ -1,0 +1,33 @@
+{
+  "name": "Cache Wake",
+  "slug": "cache-wake",
+  "job": "Trace when corrected information can still be stale across layered refresh schedules.",
+  "category": "Engineering and data",
+  "color": "#584299",
+  "tint": "#eeeaff",
+  "story": "An operations team corrected a source at tick 6. A cache refreshes every 5 ticks and its child every 7. With no delays, users can still see old data until tick 14.",
+  "tables": {
+    "nodes": "id is unique, parents lists comma-separated dependencies or empty text for a source, period is positive, phase marks the first scheduled tick and delay is nonnegative publication time. The id field cannot contain commas or leading or trailing whitespace.",
+    "fix": "One row gives the source correction tick at."
+  },
+  "method": "Resolve parents before children, detecting cycles. Take the latest clean parent time, round up to the next scheduled refresh including equality and add the publication delay. Carry the slowest parent path forward.",
+  "handoff": "Use the per-node clean times and critical paths to identify when to verify a correction. Test a changed phase and compare the delay to readers.",
+  "limits": "Assumes deterministic schedules and immediate visibility on equality. Simultaneous failures and missed refreshes require a different model.",
+  "checks": "Tick 6 reaches 10 then 14. Equality at a scheduled tick needs no extra period. Cycles are rejected.",
+  "pilot": "Compare predicted visibility times against observed refresh logs after a known correction.",
+  "review": {
+    "change": "Each early-refresh trial lists the affected endpoints and their original and projected ticks.",
+    "guide": "Use endpointChanges to see exactly which branches advance. Check detailOmitted in interventions before treating the sample as complete.",
+    "test": "Adding a second site on the same schedule makes an early store refresh save seven ticks at each endpoint.",
+    "limit": "Endpoint detail is bounded to 50,000 rows and five million label characters. The summary includes all checked endpoints. Aggregate endpoint savings above the safe integer range appear as exact decimal strings."
+  },
+  "upgrade": {
+    "table": "interventions",
+    "title": "Choose one early refresh",
+    "guide": "Rank one-time refreshes by the completion time of the last endpoint. Check endpointTicksSaved for improvements hidden by another slow branch. A work limit means a comparison was skipped.",
+    "example": "Forcing store as soon as its input is clean advances site from tick 14 to tick 7. Accelerating site alone finishes at 10.",
+    "change": "Added single-node early refresh trials across the full dependency graph.",
+    "limit": "The intervention removes the wait for a scheduled tick and retains processing delay. Dense graphs have a five-million-operation trial limit."
+  },
+  "tip": "Enter the fix tick when the source becomes clean. Period, phase and delay affect dependent nodes only."
+}
